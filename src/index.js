@@ -43,7 +43,6 @@ async function runOnce() {
           storage.markSeen(key, event);
           continue;
         }
-        if (event.severity === "low") continue;
         if (storage.seenRecently(key)) continue;
 
         await sendTelegram(
@@ -74,5 +73,5 @@ if (once) {
   storage.close();
 } else {
   await runOnce();
-  setInterval(runOnce, config.intervalMs).unref();
+  setInterval(runOnce, config.intervalMs);
 }
