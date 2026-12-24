@@ -27,18 +27,41 @@ export async function sendTelegram(token, chatId, text) {
 }
 
 export function formatAlert(event) {
-  const lines = [
-    `${event.severity === "critical" ? "🔴 Критично" : "🟠 Важно"}: ${escapeHtml(event.title)}`
-  ];
-  lines.push(`Платформа: ${escapeHtml(event.platform)}`);
-  if (event.affectedRange) lines.push(`Затронутые версии: ${escapeHtml(event.affectedRange)}`);
-  if (event.fixedVersion) lines.push(`Исправлено в: ${escapeHtml(event.fixedVersion)}`);
-  if (event.cves?.length) lines.push(`CVE: ${event.cves.map(escapeHtml).join(", ")}`);
-  if (event.cvss !== null) lines.push(`CVSS: ${escapeHtml(event.cvss.toFixed(1))}`);
-  if (event.kev) lines.push("CISA KEV: да");
-  lines.push(`Описание: ${escapeHtml(event.description)}`);
-  lines.push(`Обновиться можно здесь: ${escapeHtml(event.url)}`);
-  lines.push(`Обнаружено: ${escapeHtml(event.discoveredAt)}`);
-  lines.push("Рекомендация: установить обновление как можно быстрее.");
+  const marker =
+    event.severity === "critical"
+      ? "🔴"
+      : event.severity === "important"
+        ? "🟢"
+        : "⚪";
+  const platform = escapeHtml(event.platform || event.title);
+  const fixedVersion = escapeHtml(event.fixedVersion);
+  const updateTitle = fixedVersion
+    ? `${platform} ${fixedVersion} Обновление`
+    : `${platform} Обновление`;
+  const lines = [`${marker} ${updateTitle}`];
+
+  if (event.description) lines.push("", escapeHtml(event.description));
+
+  if (event.cves?.length) {
+    const cveText = event.cves.map(escapeHtml).join(", ");
+    lines.push(cveText + (event.kev ? " · CISA KEV" : ""));
+  }
+
+  if (event.fixedVersion || event.discoveredAt) {
+    const footer = [];
+    if (event.fixedVersion) footer.push(`Исправлено в ${escapeHtml(event.fixedVersion)}`);
+    if (event.discoveredAt) {
+      const date = new Date(event.discoveredAt);
+      if (!Number.isNaN(date.valueOf())) {
+        footer.push(date.toLocaleDateString("ru-RU", {
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        }));
+      }
+    }
+    lines.push("", footer.join(" · "));
+  }
+
   return lines.join("\n");
 }
