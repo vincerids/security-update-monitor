@@ -15,11 +15,11 @@ test("formatAlert uses compact update format", () => {
     url: "https://support.apple.com/example"
   });
 
-  assert.match(text, /^🔴 iOS 27\.2\.1 Обновление\n/);
+  assert.match(text, /^🔴 iOS 27\.2\.1 Update\n/);
   assert.match(text, /The bug sits in Brotli/);
   assert.match(text, /CVE-2026-111497 · CISA KEV/);
-  assert.match(text, /Исправлено в 27\.2\.1/);
-  assert.doesNotMatch(text, /Подробнее об обновлении/);
+  assert.match(text, /Fixed in 27\.2\.1/);
+  assert.doesNotMatch(text, /Update details/);
 });
 
 test("low severity update is formatted as an update", () => {
@@ -33,6 +33,6 @@ test("low severity update is formatted as an update", () => {
     url: "https://chromereleases.googleblog.com"
   });
 
-  assert.match(text, /^⚪ Chrome 157\.0\.8104\.0 Обновление\n/);
+  assert.match(text, /^⚪ Chrome 157\.0\.8104\.0 Update\n/);
   assert.match(text, /Chrome extensions and minor browser fixes/);
 });
