@@ -36,8 +36,8 @@ export function formatAlert(event) {
   const platform = escapeHtml(event.platform || event.title);
   const fixedVersion = escapeHtml(event.fixedVersion);
   const updateTitle = fixedVersion
-    ? `${platform} ${fixedVersion} Обновление`
-    : `${platform} Обновление`;
+    ? `${platform} ${fixedVersion} Update`
+    : `${platform} Update`;
   const lines = [`${marker} ${updateTitle}`];
 
   if (event.description) lines.push("", escapeHtml(event.description));
@@ -49,11 +49,11 @@ export function formatAlert(event) {
 
   if (event.fixedVersion || event.discoveredAt) {
     const footer = [];
-    if (event.fixedVersion) footer.push(`Исправлено в ${escapeHtml(event.fixedVersion)}`);
+    if (event.fixedVersion) footer.push(`Fixed in ${escapeHtml(event.fixedVersion)}`);
     if (event.discoveredAt) {
       const date = new Date(event.discoveredAt);
       if (!Number.isNaN(date.valueOf())) {
-        footer.push(date.toLocaleDateString("ru-RU", {
+        footer.push(date.toLocaleDateString("en-US", {
           day: "numeric",
           month: "short",
           year: "numeric"
