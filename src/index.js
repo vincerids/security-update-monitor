@@ -43,7 +43,7 @@ async function runOnce() {
           storage.markSeen(key, event);
           continue;
         }
-        if (storage.seenRecently(key)) continue;
+        if (storage.seenEver(key)) continue;
 
         await sendTelegram(
           config.telegramToken,
@@ -53,10 +53,10 @@ async function runOnce() {
         storage.markSeen(key, event);
       }
     } catch (error) {
-      storage.sourceError(name, error);
+      const isNewError = storage.sourceError(name, error);
       const message = `[${name}] ${error.message}`;
       console.error(message);
-      if (config.telegramAdminId) {
+      if (isNewError && config.telegramAdminId) {
         try {
           await sendTelegram(config.telegramToken, config.telegramAdminId, `Ошибка парсера:\n${message}\nПовтор через 5 минут.`);
         } catch (adminError) {

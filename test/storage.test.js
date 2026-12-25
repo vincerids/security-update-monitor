@@ -17,3 +17,17 @@ test("deduplication is retained for 24 hours", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("an update is never sent again after it has been seen", () => {
+  const dir = mkdtempSync(join(tmpdir(), "security-monitor-"));
+  const storage = new Storage(join(dir, "monitor.sqlite"));
+  try {
+    const key = "Chrome|CVE-2026-0001|157.0.8104.78";
+    assert.equal(storage.seenEver(key), false);
+    storage.markSeen(key, { title: "test" });
+    assert.equal(storage.seenEver(key), true);
+  } finally {
+    storage.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

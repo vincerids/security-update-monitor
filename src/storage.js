@@ -29,6 +29,13 @@ export class Storage {
     return Boolean(row);
   }
 
+  seenEver(key) {
+    const row = this.db.prepare(
+      "SELECT 1 FROM alerts WHERE key = ?"
+    ).get(key);
+    return Boolean(row);
+  }
+
   markSeen(key, payload) {
     const now = new Date().toISOString();
     this.db.prepare(`
@@ -54,11 +61,16 @@ export class Storage {
   }
 
   sourceError(source, error) {
+    const previous = this.db.prepare(
+      "SELECT last_error FROM source_runs WHERE source = ?"
+    ).get(source);
+    const message = String(error);
     this.db.prepare(`
       INSERT INTO source_runs (source, last_success, last_error)
       VALUES (?, NULL, ?)
       ON CONFLICT(source) DO UPDATE SET last_error = excluded.last_error
-    `).run(source, String(error));
+    `).run(source, message);
+    return previous?.last_error !== message;
   }
 
   close() {
