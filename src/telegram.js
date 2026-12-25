@@ -10,6 +10,10 @@ export async function sendTelegram(token, chatId, text) {
     return;
   }
 
+  if (text.length > 4096) {
+    text = text.slice(0, 4093) + "...";
+  }
+
   const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -40,10 +44,13 @@ export function formatAlert(event) {
     : `${platform} Update`;
   const lines = [`${marker} ${updateTitle}`];
 
-  if (event.description) lines.push("", escapeHtml(event.description));
+  if (event.description) {
+    const description = escapeHtml(event.description).slice(0, 240).trim();
+    lines.push("", description);
+  }
 
   if (event.cves?.length) {
-    const cveText = event.cves.map(escapeHtml).join(", ");
+    const cveText = event.cves.slice(0, 5).map(escapeHtml).join(", ");
     lines.push(cveText + (event.kev ? " · CISA KEV" : ""));
   }
 
