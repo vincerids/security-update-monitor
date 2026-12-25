@@ -6,13 +6,13 @@ export async function enrichEvent(event, { kevCves = new Set(), nvdApiKey } = {}
   if (event.url && cves.length === 0) {
     try {
       const details = await fetchText(event.url);
-      cves = [...new Set(details.match(/CVE-\d{4}-\d+/gi) || [])];
+      cves = [...new Set(details.match(/CVE-\d{4}-\d+/gi) || [])].slice(0, 5);
     } catch {
       // The source alert remains useful even if the advisory page is unavailable.
     }
   }
 
-  cves = cves.map((cve) => cve.toUpperCase());
+  cves = cves.map((cve) => cve.toUpperCase()).slice(0, 5);
   let maxCvss = event.cvss;
 
   for (const cve of cves.slice(0, 5)) {
